@@ -129,6 +129,11 @@ export function HeroSection() {
     isSplitInteractive ? Math.max(0.38, 1 - Math.abs(d) * 0.6) : 1
   );
 
+  // Fade ghost layer to 0 at 50/50 rest so zero pale-gray fringe bleeds behind hair
+  const ghostOpacity = useTransform(delta, (d) =>
+    isSplitInteractive ? Math.min(0.22, Math.abs(d) * 0.44) : 0
+  );
+
   useEffect(() => {
     if (!isDesktopPointer || prefersReducedMotion) return;
     return delta.on("change", (d) => {
@@ -271,15 +276,21 @@ export function HeroSection() {
             transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
             className="relative aspect-[3/2] w-[106%] -mx-[3%] sm:w-[92%] sm:mx-0 md:w-[82%] md:max-w-[660px] lg:w-[760px] xl:w-[820px] will-change-transform"
           >
-            <Image
-              src="/Gemini_Generated_Image.png"
-              alt=""
-              fill
-              priority
-              sizes="(max-width: 768px) 106vw, (max-width: 1024px) 660px, 820px"
+            <motion.div
+              className="absolute inset-0 pointer-events-none"
+              style={{ opacity: ghostOpacity }}
               aria-hidden="true"
-              className="portrait-ghost object-contain object-bottom select-none pointer-events-none"
-            />
+            >
+              <Image
+                src="/Gemini_Generated_Image.png"
+                alt=""
+                fill
+                priority
+                quality={92}
+                sizes="(max-width: 768px) 106vw, (max-width: 1024px) 660px, 820px"
+                className="portrait-ghost object-contain object-bottom select-none pointer-events-none"
+              />
+            </motion.div>
 
             {/* LAYER A — HASSAN (Left Half) */}
             <motion.div
@@ -291,6 +302,7 @@ export function HeroSection() {
                 alt="Hassan, AI Engineer specializing in models, agents and guardrails"
                 fill
                 priority
+                quality={92}
                 sizes="(max-width: 768px) 106vw, (max-width: 1024px) 660px, 820px"
                 className="portrait-vivid object-contain object-bottom select-none pointer-events-none"
               />
@@ -306,6 +318,7 @@ export function HeroSection() {
                 alt="Daniyal, Platform Engineer specializing in AI interfaces, backend and scale"
                 fill
                 priority
+                quality={92}
                 sizes="(max-width: 768px) 106vw, (max-width: 1024px) 660px, 820px"
                 className="portrait-vivid object-contain object-bottom select-none pointer-events-none"
               />

@@ -77,7 +77,6 @@ body {
 
 .portrait-ghost {
   filter: grayscale(100%) brightness(1.36) contrast(0.68);
-  opacity: 0.22;
 }
 
 /* Subtle availability indicator pulse */
