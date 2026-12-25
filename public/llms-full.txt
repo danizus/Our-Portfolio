@@ -1,0 +1,24 @@
+# Daniyal & Hassan — Full Technical & Service Reference
+
+> Independent two-engineer AI & Platform freelance duo delivering production-grade AI automation, document parsing, RAG chatbots, multi-agent systems, AI security, and full-stack web applications worldwide. Zero account managers, zero agency markup.
+
+## Core Capabilities & Technical Stack
+
+- **AI & Agents**: Multi-Agent Systems, LangGraph, RAG Pipelines, Document Parsing, Tool Calling, Guardrails & Eval, Vector Search, LLM Security, Structured Outputs, Prompt Hardening.
+- **Full-Stack & Platform**: Next.js, React, TypeScript, Node.js, FastAPI, Python, PostgreSQL, pgvector, Redis, REST & WebSockets.
+- **Infrastructure & Production**: AWS Architecture, Docker, CI/CD, Observability, Cost Optimization, Auth & RBAC, Edge Caching, System Design, API Gateways, Cloud Deployment.
+
+## Featured Engineering Architectures
+
+1. **DocuForge (Document Parsing)**: Layout-aware vision parsing + OCR fallback + strict Pydantic schema enforcement + arithmetic reconciliation for invoices, PDFs, and contracts. Target metrics: 99.2% field accuracy, <1.4s avg parse latency.
+2. **AgentMesh (Multi-Agent Automation)**: Stateful supervisor graph coordinating parallel Extraction and Validation workers with deterministic tool contracts, retry caps, and live WebSocket observability. Target metrics: 68% faster resolution, 0 unhandled tool loops.
+3. **VeriFind RAG (Custom RAG & Knowledge)**: Permission-aware hybrid search combining pgvector dense search, BM25 lexical matching, reranking, and claim-level inline citations with RBAC enforced pre-retrieval. Target metrics: sub-400ms retrieval, zero uncited claims.
+4. **Sentinel Gate (AI Guardrails & Platform)**: Reverse-proxy LLM gateway handling PII redaction, prompt-injection blocking, dynamic model routing, and per-tenant token budget caps. Target metrics: 42% inference cost reduction, 100% PII scrub rate.
+
+## Engagement & Contact
+
+- Engagement Model: Direct collaboration with both engineers (Hassan & Daniyal)
+- Availability: Open for Freelance Projects Worldwide
+- Services & FAQ: https://yourdomain.com/#services
+- Featured Architectures: https://yourdomain.com/#work
+- Direct Contact & Booking: https://yourdomain.com/#contact

@@ -1,0 +1,32 @@
+# Daniyal & Hassan — Freelance AI & Platform Engineers
+
+> Two independent engineers (Hassan, AI Engineer; Daniyal, Platform Engineer) building production AI systems, custom chatbots, automated document parsing, workflow automation, and full-stack platforms directly for businesses and startups—with zero agency bloat.
+
+## Core Service Pages
+
+- [AI Document Parsing & Invoice Automation](https://yourdomain.com/services/document-parsing-automation): Automate invoice data entry, PDF-to-Excel/CRM pipelines, contract extraction, OCR/Vision, and schema-validated JSON outputs.
+- [Custom AI Chatbots & Private RAG Systems](https://yourdomain.com/services/custom-ai-chatbots-rag): Build a custom ChatGPT trained on company documents or AI customer support chatbots for websites and WhatsApp with pgvector hybrid search and verifiable citations.
+- [Multi-Agent AI & Business Workflow Automation](https://yourdomain.com/services/ai-workflow-automation): Eliminate repetitive admin tasks with autonomous LangGraph workflows, deterministic tool contracts, and CRM/email/internal tool automation.
+- [Full-Stack AI App Development & Integration](https://yourdomain.com/services/ai-platform-engineering): Connect AI directly to existing software, websites, and dashboards with fast Next.js/TypeScript interfaces, FastAPI/Node.js streaming APIs, and scalable cloud backends.
+- [AI Security, Guardrails & Cost Optimization](https://yourdomain.com/services/ai-security-guardrails): Keep business data private with prompt hardening, PII redaction, hallucination control, and dynamic routing to cut monthly LLM/API inference costs.
+
+## Engineers
+
+- **Hassan — AI Engineer**: Intelligence & safety — models, agents, document parsing, RAG architecture, evaluations, and AI guardrails.
+- **Daniyal — Platform Engineer**: Systems & integration — full-stack AI interfaces, resilient APIs, databases, cloud deployment, and scale.
+
+## Frequently Asked Questions
+
+- **Do you build custom AI solutions for small and medium businesses?**
+  Yes—direct-to-engineer pricing without agency retainers, tailored for growing businesses and startups.
+- **Can you automate PDF, invoice, and spreadsheet data entry with AI?**
+  Yes—end-to-end document extraction directly into Excel, PostgreSQL, or your existing CRM.
+- **Can you build a private AI chatbot trained on our company documents?**
+  Yes—secure RAG chatbots for customer support or internal teams with citations and strict data privacy.
+- **Why hire two independent engineers instead of an AI agency?**
+  You work directly with the AI Engineer and Platform Engineer writing the code—faster turnaround, transparent costs, and production-ready delivery.
+
+## Direct Contact
+
+- Book a Technical Call or Contact: https://yourdomain.com/#contact
+- Full Technical Overview: https://yourdomain.com/llms-full.txt
