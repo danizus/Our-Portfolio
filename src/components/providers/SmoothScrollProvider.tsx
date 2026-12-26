@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from "react";
 import Lenis from "lenis";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 interface SmoothScrollContextValue {
   scrollToTop: () => void;
@@ -43,6 +45,8 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -60,14 +64,14 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     });
     lenisRef.current = lenis;
 
-    let rafId = 0;
+    // Sync Lenis directly with GSAP ScrollTrigger on one shared 60fps ticker
+    lenis.on("scroll", ScrollTrigger.update);
 
-    function raf(time: number) {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
-
-    rafId = requestAnimationFrame(raf);
+    const onGsapTick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(onGsapTick);
+    gsap.ticker.lagSmoothing(0);
 
     // Smoothly route internal #hash anchor clicks through Lenis
     const handleAnchorClick = (e: MouseEvent) => {
@@ -91,7 +95,8 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
 
     return () => {
       document.removeEventListener("click", handleAnchorClick);
-      cancelAnimationFrame(rafId);
+      gsap.ticker.remove(onGsapTick);
+      lenis.off("scroll", ScrollTrigger.update);
       lenis.destroy();
       lenisRef.current = null;
     };

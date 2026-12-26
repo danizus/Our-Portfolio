@@ -178,7 +178,7 @@ export function HeroSection() {
       ref={heroRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative z-10 scroll-mt-20 pt-14 lg:pt-16 w-full min-h-[100svh] lg:h-[100svh] lg:min-h-[700px] lg:max-h-[900px] bg-[#FAFAFA] overflow-hidden flex flex-col justify-between border-b border-[#E5E7EB] select-none"
+      className="relative z-10 scroll-mt-20 pt-14 lg:pt-16 w-full min-h-[100svh] lg:h-[100svh] lg:min-h-[700px] lg:max-h-[900px] bg-[#FAFAFA] overflow-hidden flex flex-col justify-between border-b border-[#E5E7EB]"
     >
       {/* 1. CONNECTED SPLIT BACKGROUNDS: Always visible behind portrait on mobile, tablet & desktop */}
       <SplitBackgrounds
@@ -331,14 +331,14 @@ export function HeroSection() {
                 onClick={() => toggleMobileFocus("hassan")}
                 aria-label="Focus Hassan, AI Engineer"
                 aria-pressed={mobileFocus === "hassan"}
-                className="w-full h-full bg-transparent cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#09090B]"
+                className="w-full h-full bg-transparent cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#09090B]"
               />
               <button
                 type="button"
                 onClick={() => toggleMobileFocus("daniyal")}
                 aria-label="Focus Daniyal, Platform Engineer"
                 aria-pressed={mobileFocus === "daniyal"}
-                className="w-full h-full bg-transparent cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#09090B]"
+                className="w-full h-full bg-transparent cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#09090B]"
               />
             </div>
 
@@ -449,9 +449,9 @@ export function HeroSection() {
               <p className="font-mono text-[10px] tracking-[0.13em] uppercase text-[#666666]">
                 HASSAN • INTELLIGENCE &amp; SAFETY
               </p>
-              <h3 className="mt-1 text-2xl font-bold tracking-[-0.03em] text-[#09090B]">
+              <p className="mt-1 text-2xl font-bold tracking-[-0.03em] text-[#09090B]">
                 AI Engineer
-              </h3>
+              </p>
               <p className="mt-1 font-mono text-[10px] tracking-[0.11em] uppercase text-[#374151] font-semibold">
                 MODELS, AGENTS &amp; GUARDRAILS
               </p>
@@ -463,9 +463,9 @@ export function HeroSection() {
               <p className="font-mono text-[10px] tracking-[0.13em] uppercase text-[#666666]">
                 DANIYAL • SYSTEMS &amp; INTEGRATION
               </p>
-              <h3 className="mt-1 text-2xl font-bold tracking-[-0.03em] text-[#09090B]">
+              <p className="mt-1 text-2xl font-bold tracking-[-0.03em] text-[#09090B]">
                 Platform Engineer
-              </h3>
+              </p>
               <p className="mt-1 font-mono text-[10px] tracking-[0.11em] uppercase text-[#374151] font-semibold">
                 AI INTERFACES, BACKEND &amp; SCALE
               </p>

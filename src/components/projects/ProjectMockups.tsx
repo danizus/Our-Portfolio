@@ -11,9 +11,9 @@ function BrowserFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="relative rounded-xl bg-[#0B0B0D] border border-white/[0.08] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-colors duration-300 group-hover:border-white/[0.22]">
+    <div className="relative h-full flex flex-col rounded-xl bg-[#0B0B0D] border border-white/[0.08] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-colors duration-300 group-hover:border-white/[0.22]">
       {/* Window chrome */}
-      <div className="flex items-center justify-between px-4 h-9 border-b border-white/[0.07] bg-[#0E0E11]">
+      <div className="shrink-0 flex items-center justify-between px-4 h-9 border-b border-white/[0.07] bg-[#0E0E11]">
         <div className="flex items-center gap-1.5" aria-hidden="true">
           <span className="w-2.5 h-2.5 rounded-full bg-white/[0.16]" />
           <span className="w-2.5 h-2.5 rounded-full bg-white/[0.11]" />
@@ -24,7 +24,7 @@ function BrowserFrame({
         </span>
         <span className="w-10" aria-hidden="true" />
       </div>
-      <div className="p-4 sm:p-5">{children}</div>
+      <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">{children}</div>
     </div>
   );
 }

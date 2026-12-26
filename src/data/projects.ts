@@ -18,6 +18,9 @@ export interface ProjectItem {
   description: string;
   metric: string;
   tags: string[];
+  /** Optional high-resolution image path under /public/projects/ (falls back to coded monochrome mockup when omitted) */
+  image?: string;
+  imageAlt?: string;
   architectureSummary: string;
   stages: ArchitectureStage[];
   guarantees: string[];

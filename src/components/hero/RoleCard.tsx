@@ -34,7 +34,7 @@ export function RoleCard({
           ? { opacity, x: shiftX, scale }
           : { opacity: 1, x: 0, scale: 1 }
       }
-      className={`will-change-transform w-full lg:w-[275px] xl:w-[320px] rounded-xl lg:rounded-none border border-[#E5E7EB] lg:border-none bg-white/90 lg:bg-transparent p-4 lg:p-0 shadow-[0_6px_20px_rgba(17,17,17,0.04)] lg:shadow-none ${
+      className={`pointer-events-auto select-text will-change-transform w-full lg:w-[275px] xl:w-[320px] rounded-xl lg:rounded-none border border-[#E5E7EB] lg:border-none bg-white/90 lg:bg-transparent p-4 lg:p-0 shadow-[0_6px_20px_rgba(17,17,17,0.04)] lg:shadow-none ${
         isRight ? "text-left lg:text-right" : "text-left"
       }`}
     >
