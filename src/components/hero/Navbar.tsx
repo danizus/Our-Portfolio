@@ -6,16 +6,16 @@ import { CONTACT_CONFIG } from "@/data/contact";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 
 const DESKTOP_LINKS = [
-  { id: "intro", label: "Intro", href: "#intro" },
+  { id: "intro", label: "About", href: "#intro" },
   { id: "services", label: "Services", href: "#services" },
-  { id: "work", label: "Work", href: "#work" },
+  { id: "work", label: "Projects", href: "#work" },
   { id: "play", label: "Play", href: "#play" },
 ];
 
 const MOBILE_MENU_LINKS = [
-  { num: "01", id: "intro", label: "INTRO", href: "#intro" },
+  { num: "01", id: "intro", label: "ABOUT", href: "#intro" },
   { num: "02", id: "services", label: "SERVICES", href: "#services" },
-  { num: "03", id: "work", label: "WORK", href: "#work" },
+  { num: "03", id: "work", label: "PROJECTS", href: "#work" },
   { num: "04", id: "play", label: "PLAY", href: "#play" },
   { num: "05", id: "contact", label: "CONTACT", href: "#contact" },
 ];
@@ -164,7 +164,7 @@ export function Navbar() {
                     href={link.href}
                     onClick={(e) => handleNavClick(e, link.href)}
                     aria-current={isActive ? "location" : undefined}
-                    className={`relative py-1 text-[13px] transition-colors lowercase focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-sm ${
+                    className={`relative py-1 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-sm ${
                       isActive
                         ? "text-white font-medium"
                         : "text-[#A1A1AA] hover:text-white"
@@ -291,7 +291,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="w-full inline-flex items-center justify-center px-6 py-4 rounded-lg bg-white hover:bg-zinc-200 active:scale-[0.98] text-[#050505] font-semibold text-xs sm:text-sm tracking-wide uppercase transition-all"
               >
-                BOOK A TECHNICAL CALL
+                BOOK A FREE INTRO CALL
               </a>
               <p className="text-center font-mono text-[10px] tracking-[0.14em] uppercase text-[#71717A]">
                 Direct to Daniyal &amp; Hassan · 0 Account Managers

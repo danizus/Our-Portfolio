@@ -11,9 +11,10 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { SplitBackgrounds } from "./SplitBackgrounds";
 import { RoleCard } from "./RoleCard";
+import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -22,6 +23,7 @@ type MobileFocus = "both" | "hassan" | "daniyal";
 export function HeroSection() {
   const heroRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
+  const { scrollToTarget } = useSmoothScroll();
 
   const [isDesktopPointer, setIsDesktopPointer] = useState(false);
   const [heroInView, setHeroInView] = useState(true);
@@ -209,6 +211,45 @@ export function HeroSection() {
           <span className="text-[#757575] font-medium">Zero Agency Bloat.</span>
         </motion.h1>
 
+        <motion.p
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.06, ease: EASE_OUT_EXPO }}
+          className="mt-2.5 text-sm sm:text-[15px] text-[#52525B] max-w-[560px] mx-auto leading-relaxed"
+        >
+          We design and build practical AI software, workflow automation, and web apps that save your team hours every week.
+        </motion.p>
+
+        {/* Direct Client Navigation CTAs */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.11, ease: EASE_OUT_EXPO }}
+          className="mt-4 flex flex-wrap items-center justify-center gap-2.5"
+        >
+          <a
+            href="#work"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToTarget("#work");
+            }}
+            className="group inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#09090B] hover:bg-[#27272A] text-white text-xs sm:text-[13px] font-semibold transition-all active:scale-[0.98]"
+          >
+            <span>See Our Projects</span>
+            <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </a>
+          <a
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToTarget("#contact");
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 hover:bg-white border border-[#D4D4D8] text-[#09090B] text-xs sm:text-[13px] font-medium transition-all active:scale-[0.98]"
+          >
+            <span>Book a Free Intro Call</span>
+          </a>
+        </motion.div>
+
         {/* Whisper-Subtle Mobile Hint (fades after first tap) */}
         <motion.p
           initial={prefersReducedMotion ? false : { opacity: 0 }}
@@ -232,10 +273,10 @@ export function HeroSection() {
         >
           <RoleCard
             side="left"
-            eyebrow="HASSAN • INTELLIGENCE & SAFETY"
+            eyebrow="HASSAN • AI & AUTOMATION"
             headline="AI Engineer"
-            subLabel="MODELS, AGENTS & GUARDRAILS"
-            description="Training, document parsing, multi-agent logic & AI security."
+            subLabel="ASSISTANTS, WORKFLOWS & SAFETY"
+            description="Practical AI tools, document automation, and accuracy guardrails built around your business data."
             opacity={leftOpacity}
             shiftX={roleShiftX}
             scale={leftScale}
@@ -243,10 +284,10 @@ export function HeroSection() {
           />
           <RoleCard
             side="right"
-            eyebrow="DANIYAL • SYSTEMS & INTEGRATION"
+            eyebrow="DANIYAL • PRODUCT & PLATFORM"
             headline="Platform Engineer"
-            subLabel="AI INTERFACES, BACKEND & SCALE"
-            description="Harnessing AI into full-stack apps, resilient APIs & cloud systems."
+            subLabel="WEB APPS, INTEGRATIONS & SCALE"
+            description="Fast, intuitive dashboards and reliable backends that fit straight into how your team works."
             opacity={rightOpacity}
             shiftX={roleShiftX}
             scale={rightScale}
@@ -504,7 +545,7 @@ export function HeroSection() {
       >
         <span className="inline-flex items-center gap-1.5 font-mono text-[9.5px] sm:text-[10px] tracking-[0.15em] sm:tracking-[0.18em] uppercase text-[#757575]">
           <span className="hidden sm:inline">
-            Scroll to explore multi-agent &amp; full-stack case studies
+            Scroll to see how we work &amp; live product demos
           </span>
           <span className="sm:hidden">Scroll to explore our work</span>
           <ArrowDown className="cue-arrow w-3 h-3 text-[#111111]" aria-hidden="true" />

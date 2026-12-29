@@ -10,10 +10,9 @@
 
 ## Featured Engineering Architectures
 
-1. **DocuForge (Document Parsing)**: Layout-aware vision parsing + OCR fallback + strict Pydantic schema enforcement + arithmetic reconciliation for invoices, PDFs, and contracts. Target metrics: 99.2% field accuracy, <1.4s avg parse latency.
-2. **AgentMesh (Multi-Agent Automation)**: Stateful supervisor graph coordinating parallel Extraction and Validation workers with deterministic tool contracts, retry caps, and live WebSocket observability. Target metrics: 68% faster resolution, 0 unhandled tool loops.
-3. **VeriFind RAG (Custom RAG & Knowledge)**: Permission-aware hybrid search combining pgvector dense search, BM25 lexical matching, reranking, and claim-level inline citations with RBAC enforced pre-retrieval. Target metrics: sub-400ms retrieval, zero uncited claims.
-4. **Sentinel Gate (AI Guardrails & Platform)**: Reverse-proxy LLM gateway handling PII redaction, prompt-injection blocking, dynamic model routing, and per-tenant token budget caps. Target metrics: 42% inference cost reduction, 100% PII scrub rate.
+1. **CallAgent (Outbound Sales Workspace)**: Live call sheet for human sales reps dialing on their own phone — structured call scripts, one-click margin objection replies, inline account briefs, and instant post-call wrap-up synced to Call History and Reports.
+2. **SocialAgent (Multi-Channel Content Studio)**: Editorial publishing workspace turning one factual campaign brief into four platform-proportioned drafts (LinkedIn, X, Instagram, Facebook), arranged on a weekly calendar with brand-voice guardrails and inline human approval.
+3. **LeadAgent (B2B Account Qualification)**: Coordinate Working Map plotting a 420-company market field with counted live filters, deterministic 100-point ICP score breakdowns, configurable scoring rubrics, and CSV/JSON CRM export.
 
 ## Engagement & Contact
 

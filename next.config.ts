@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/webp"],
+    qualities: [75, 92],
     unoptimized: false,
   },
   async headers() {

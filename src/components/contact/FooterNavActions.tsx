@@ -19,7 +19,7 @@ export function FooterQuickLinks() {
         }}
         className="hover:text-white transition-colors"
       >
-        WORK
+        PROJECTS
       </a>
       <span className="text-white/20" aria-hidden="true">
         &middot;

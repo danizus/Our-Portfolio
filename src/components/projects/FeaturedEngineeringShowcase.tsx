@@ -4,15 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, Briefcase, Images, Play } from "lucide-react";
 import type { ProjectItem } from "@/data/projects";
-import { ProjectMockup } from "./ProjectMockups";
-import { ArchitectureModal } from "./ArchitectureModal";
+import {
+  ProjectShowcaseModal,
+  type ShowcaseModalTab,
+} from "./ProjectShowcaseModal";
 
-const CARD_Z_CLASSES = ["z-40", "z-30", "z-20", "z-10"];
-const EXIT_ROTATIONS = [-4, 3, -3, 0];
+const CARD_Z_CLASSES = ["z-30", "z-20", "z-10"];
+const EXIT_ROTATIONS = [-3.5, 2.8, 0];
+const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-// Smooth wavy monochrome S-curve ribbon peeking out behind the right edge of the card deck
+// Smooth monochrome S-curve ribbon peeking behind the right edge of the card deck
 const WAVY_WIRE_PATH =
   "M 18 140 C 78 140, 84 260, 146 260 C 208 260, 214 100, 276 100 C 338 100, 344 230, 406 230 C 446 230, 462 155, 498 155";
 
@@ -25,12 +29,51 @@ export function FeaturedEngineeringShowcase({
 }: FeaturedEngineeringShowcaseProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const wireSvgRef = useRef<SVGSVGElement>(null);
   const wirePathRef = useRef<SVGPathElement>(null);
+  const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [modalProject, setModalProject] = useState<ProjectItem | null>(null);
+  const [hoveredCardIndex, setHoveredCardIndex] = useState<number | null>(null);
+  const [modalState, setModalState] = useState<{
+    project: ProjectItem;
+    tab: ShowcaseModalTab;
+    screenIndex: number;
+  } | null>(null);
 
+  const prefersReducedMotion = useReducedMotion();
+
+  const openModal = (
+    project: ProjectItem,
+    tab: ShowcaseModalTab = "video",
+    screenIndex = 0
+  ) => {
+    setModalState({ project, tab, screenIndex });
+  };
+
+  // Play muted preview video only when hovering the active desktop card (shows Featured Cover by default)
+  useEffect(() => {
+    videoRefs.current.forEach((video, idx) => {
+      if (!video) return;
+      const shouldPlay =
+        idx === activeIndex &&
+        hoveredCardIndex === idx &&
+        !modalState &&
+        !prefersReducedMotion;
+      if (shouldPlay) {
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {});
+        }
+      } else {
+        video.pause();
+        video.currentTime = 0;
+      }
+    });
+  }, [activeIndex, hoveredCardIndex, modalState, prefersReducedMotion]);
+
+  // GSAP ScrollTrigger pinned 3-card deck on desktop (>= 1024px)
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
@@ -54,14 +97,13 @@ export function FeaturedEngineeringShowcase({
           );
           if (cards.length < 2) return;
 
-          // Initial physical deck offsets so underlying card edges peek cleanly beneath active card
-          const restY = [0, 42, 54, 64];
-          const restScale = [1, 0.97, 0.94, 0.91];
+          const restY = [0, 32, 58];
+          const restScale = [1, 0.96, 0.92];
 
           cards.forEach((card, i) => {
             gsap.set(card, {
-              y: restY[i] ?? 64,
-              scale: restScale[i] ?? 0.91,
+              y: restY[i] ?? 58,
+              scale: restScale[i] ?? 0.92,
               rotation: 0,
               yPercent: 0,
               transformOrigin: "center center",
@@ -69,44 +111,43 @@ export function FeaturedEngineeringShowcase({
             });
           });
 
-          // Prepare white wavy SVG wire stroke drawing
           const wirePath = wirePathRef.current;
           const wireSvg = wireSvgRef.current;
-          let wireLength = 0;
           if (wirePath) {
-            wireLength = wirePath.getTotalLength();
+            const wireLength = wirePath.getTotalLength();
             gsap.set(wirePath, {
               strokeDasharray: wireLength,
               strokeDashoffset: wireLength * 0.42,
             });
           }
           if (wireSvg) {
-            gsap.set(wireSvg, { y: 26 });
+            gsap.set(wireSvg, { y: 24 });
           }
 
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: stageEl,
               start: "top top",
-              end: "+=320%",
+              end: "+=230%",
               pin: true,
               scrub: 1,
               anticipatePin: 1,
               invalidateOnRefresh: true,
               onUpdate: (self) => {
                 const p = self.progress;
-                const next =
-                  p < 0.24 ? 0 : p < 0.54 ? 1 : p < 0.82 ? 2 : 3;
+                const next = p < 0.34 ? 0 : p < 0.7 ? 1 : 2;
                 setActiveIndex((prev) => (prev !== next ? next : prev));
               },
             },
           });
 
-          // Segment 1: Card 1 flies UP & off-screen (-4deg), Card 2 rises into 1.0 focus
+          scrollTriggerRef.current = tl.scrollTrigger ?? null;
+
+          // Segment 1: Card 1 exits UP (-3.5deg), Card 2 rises to front
           tl.to(
             cards[0],
             {
-              yPercent: -140,
+              yPercent: -135,
               rotation: EXIT_ROTATIONS[0],
               ease: "power1.inOut",
               duration: 1,
@@ -120,84 +161,63 @@ export function FeaturedEngineeringShowcase({
             )
             .to(
               cards[2],
-              { scale: 0.97, y: 42, ease: "power1.out", duration: 1 },
-              0
-            )
-            .to(
-              cards[3],
-              { scale: 0.94, y: 54, ease: "power1.out", duration: 1 },
+              { scale: 0.96, y: 32, ease: "power1.out", duration: 1 },
               0
             );
 
-          // Segment 2: Card 2 flies UP & off-screen (+3deg), Card 3 rises into 1.0 focus
+          // Segment 2: Card 2 exits UP (+2.8deg), Card 3 rises to front
           if (cards[2]) {
             tl.to(
               cards[1],
               {
-                yPercent: -140,
+                yPercent: -135,
                 rotation: EXIT_ROTATIONS[1],
                 ease: "power1.inOut",
                 duration: 1,
               },
               1
-            )
-              .to(
-                cards[2],
-                { scale: 1, y: 0, ease: "power1.out", duration: 1 },
-                1
-              )
-              .to(
-                cards[3],
-                { scale: 0.97, y: 42, ease: "power1.out", duration: 1 },
-                1
-              );
-          }
-
-          // Segment 3: Card 3 flies UP & off-screen (-3deg), Card 4 rises into 1.0 focus
-          if (cards[3]) {
-            tl.to(
-              cards[2],
-              {
-                yPercent: -140,
-                rotation: EXIT_ROTATIONS[2],
-                ease: "power1.inOut",
-                duration: 1,
-              },
-              2
             ).to(
-              cards[3],
+              cards[2],
               { scale: 1, y: 0, ease: "power1.out", duration: 1 },
-              2
+              1
             );
           }
 
-          // Brief settle beat on Card 4 before ScrollTrigger unpins cleanly into Section 5
+          // Settle beat on final card
           tl.to({}, { duration: 0.35 });
 
-          // Scrub the white wavy SVG wire drawing + subtle vertical parallax across entire timeline
           if (wirePath) {
             tl.to(
               wirePath,
-              { strokeDashoffset: 0, ease: "none", duration: 3.35 },
+              { strokeDashoffset: 0, ease: "none", duration: 2.35 },
               0
             );
           }
           if (wireSvg) {
-            tl.to(
-              wireSvg,
-              { y: -26, ease: "none", duration: 3.35 },
-              0
-            );
+            tl.to(wireSvg, { y: -24, ease: "none", duration: 2.35 }, 0);
           }
         }
       );
     }, stageRef);
 
     return () => {
+      scrollTriggerRef.current = null;
       ctx.revert();
     };
   }, [projects.length]);
 
+  const jumpToProject = (idx: number) => {
+    const st = scrollTriggerRef.current;
+    if (!st) {
+      setActiveIndex(idx);
+      return;
+    }
+    const targetProgress = idx === 0 ? 0.02 : idx === 1 ? 0.5 : 0.92;
+    const targetY = st.start + (st.end - st.start) * targetProgress;
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  const activeProject = projects[activeIndex] ?? projects[0];
   const activeStepLabel = `${String(activeIndex + 1).padStart(2, "0")} / ${String(
     projects.length
   ).padStart(2, "0")}`;
@@ -207,9 +227,9 @@ export function FeaturedEngineeringShowcase({
       {/* ================= DESKTOP PINNED 100VH STAGE (>= 1024px) ================= */}
       <div
         ref={stageRef}
-        className="hidden lg:block relative w-full h-screen min-h-[680px] bg-[#050505] overflow-hidden"
+        className="hidden lg:block relative w-full h-screen min-h-[700px] bg-[#050505] overflow-hidden"
       >
-        {/* Bold White Wavy SVG Wire Peeking Out Right Side (z-0, behind card deck) */}
+        {/* Bold White Wavy SVG Wire Peeking Out Right Side (z-0) */}
         <div
           className="pointer-events-none absolute right-[-4%] top-1/2 -translate-y-1/2 z-0 w-[44vw] max-w-[540px]"
           aria-hidden="true"
@@ -232,148 +252,282 @@ export function FeaturedEngineeringShowcase({
         </div>
 
         {/* Centered 12-Column Pinned Stage */}
-        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 h-full grid grid-cols-12 items-center gap-12">
-          {/* LEFT COLUMN (6 cols — Pinned & Vertically Centered Dynamic Text) */}
-          <div className="col-span-6 flex flex-col justify-center items-start z-10">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 h-full grid grid-cols-12 items-center gap-10 xl:gap-12">
+          {/* LEFT COLUMN (5 cols — Pinned Narrative & Controls) */}
+          <div className="col-span-5 flex flex-col justify-center items-start z-10">
             <p className="font-mono text-xs tracking-[0.2em] uppercase text-[#71717A] mb-3">
-              PRODUCTION SYSTEMS
+              WHAT WE BUILD
             </p>
 
             <h2
-              className="text-[60px] xl:text-[74px] font-black uppercase tracking-tighter leading-[0.9] bg-clip-text text-transparent"
+              className="text-[52px] xl:text-[66px] font-black uppercase tracking-tighter leading-[0.9] bg-clip-text text-transparent"
               style={{
                 backgroundImage:
                   "linear-gradient(180deg, #FFFFFF 20%, #A1A1AA 100%)",
               }}
             >
               <span className="block">FEATURED</span>
-              <span className="block">ENGINEERING</span>
+              <span className="block">PROJECTS</span>
             </h2>
 
-            {/* All 4 project blocks remain in SSR HTML; active one cross-fades cleanly */}
-            <div className="grid mt-8 w-full max-w-lg">
+            {/* All 3 project blocks remain in SSR HTML; active one transitions cleanly */}
+            <div className="grid mt-7 w-full">
               {projects.map((project, idx) => {
                 const isActive = idx === activeIndex;
                 return (
                   <article
                     key={project.id}
                     aria-hidden={!isActive}
-                    className={`col-start-1 row-start-1 transition-all duration-300 ease-out ${isActive
-                      ? "opacity-100 translate-y-0 pointer-events-auto"
-                      : "opacity-0 translate-y-2.5 pointer-events-none"
-                      }`}
+                    className={`col-start-1 row-start-1 transition-all duration-300 ease-out ${
+                      isActive
+                        ? "opacity-100 translate-y-0 pointer-events-auto"
+                        : "opacity-0 translate-y-3 pointer-events-none"
+                    }`}
                   >
-                    <p className="font-mono text-xs tracking-widest uppercase text-[#71717A]">
-                      {project.index} // {project.category}
-                    </p>
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: project.accentColor }}
+                        aria-hidden="true"
+                      />
+                      <p className="font-mono text-xs tracking-widest uppercase text-[#A1A1AA]">
+                        {project.index} // {project.category}
+                      </p>
+                    </div>
 
                     <h3 className="text-3xl xl:text-4xl font-bold uppercase tracking-tight text-[#FFFFFF] mt-2">
                       {project.title}
                     </h3>
 
-                    <p className="text-[#A1A1AA] text-sm xl:text-[15.5px] leading-relaxed mt-3.5">
+                    <p className="text-[#A1A1AA] text-sm xl:text-[15px] leading-relaxed mt-3">
                       {project.description}
                     </p>
 
-                    <p className="font-mono text-xs text-zinc-300 border-l border-white/25 pl-3 mt-4">
-                      {project.metric}
+                    <p
+                      className="font-mono text-xs text-zinc-200 border-l-2 pl-3 mt-4"
+                      style={{ borderColor: project.accentColor }}
+                    >
+                      {project.highlights}
                     </p>
 
-                    <div className="mt-5 flex flex-wrap gap-2">
+                    <div className="mt-4 flex flex-wrap gap-1.5">
                       {project.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="inline-flex items-center bg-[#0E0E11] border border-white/10 text-zinc-300 text-xs font-mono px-3 py-1 rounded-full"
+                          className="inline-flex items-center bg-[#0E0E11] border border-white/10 text-zinc-300 text-xs font-mono px-2.5 py-1 rounded-full"
                         >
                           {tag}
                         </span>
                       ))}
                     </div>
 
-                    <button
-                      type="button"
-                      tabIndex={isActive ? 0 : -1}
-                      onClick={() => setModalProject(project)}
-                      className="group/btn mt-6 inline-flex items-center gap-2 rounded-full bg-[#FFFFFF] text-[#050505] hover:bg-zinc-200 active:scale-[0.98] px-6 py-3 font-semibold text-xs uppercase tracking-[0.12em] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                    >
-                      <span>View Architecture</span>
-                      <ArrowRight
-                        className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-1"
-                        aria-hidden="true"
-                      />
-                    </button>
+                    <div className="mt-6 flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        tabIndex={isActive ? 0 : -1}
+                        onClick={() => openModal(project, "video", 0)}
+                        className="group/btn inline-flex items-center gap-2 rounded-full bg-[#FFFFFF] text-[#050505] hover:bg-zinc-200 active:scale-[0.98] px-5 py-2.5 font-semibold text-xs uppercase tracking-[0.1em] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                      >
+                        <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                        <span>Watch Demo</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        tabIndex={isActive ? 0 : -1}
+                        onClick={() => openModal(project, "screens", 0)}
+                        className="group/btn inline-flex items-center gap-2 rounded-full bg-[#0E0E11] border border-white/15 hover:border-white/35 text-white active:scale-[0.98] px-4 py-2.5 font-semibold text-xs uppercase tracking-[0.1em] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                      >
+                        <Images className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{project.screens.length} Screens</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        tabIndex={isActive ? 0 : -1}
+                        onClick={() => openModal(project, "business", 0)}
+                        className="group/btn inline-flex items-center gap-1.5 rounded-full bg-transparent border border-white/10 hover:border-white/30 text-zinc-300 hover:text-white active:scale-[0.98] px-3.5 py-2.5 font-medium text-xs transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                      >
+                        <Briefcase className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Business Case</span>
+                      </button>
+                    </div>
                   </article>
                 );
               })}
             </div>
 
-            {/* Minimal Monochrome Step Counter (01 / 04) */}
-            <p
-              className="mt-7 font-mono text-xs tracking-[0.18em] text-[#A1A1AA] tabular-nums"
-              aria-live="polite"
-            >
-              {activeStepLabel}
-            </p>
+            {/* Interactive Step Switcher */}
+            <div className="mt-7 flex items-center gap-4">
+              <p
+                className="font-mono text-xs tracking-[0.18em] text-[#A1A1AA] tabular-nums"
+                aria-live="polite"
+              >
+                {activeStepLabel}
+              </p>
+              <div className="flex items-center gap-1.5">
+                {projects.map((p, idx) => {
+                  const isCurrent = idx === activeIndex;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => jumpToProject(idx)}
+                      className={`px-2.5 py-1 rounded-full font-mono text-[11px] transition-all cursor-pointer ${
+                        isCurrent
+                          ? "bg-white text-[#050505] font-semibold"
+                          : "bg-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.12]"
+                      }`}
+                    >
+                      {p.title}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
-          {/* RIGHT COLUMN (6 cols — Single Stacked Vertical Card Deck) */}
-          <div className="col-span-6 flex items-center justify-center z-10">
-            <div className="relative w-full max-w-[440px] aspect-[4/5] mx-auto -mt-6">
+          {/* RIGHT COLUMN (7 cols — Full-Color Video Deck + 6-Screen Filmstrip) */}
+          <div className="col-span-7 flex flex-col items-center justify-center z-10">
+            <div className="relative w-full max-w-[630px] aspect-[16/10.5] mx-auto">
               {projects.map((project, idx) => (
                 <div
                   key={project.id}
                   ref={(el) => {
                     cardRefs.current[idx] = el;
                   }}
-                  className={`absolute inset-0 will-change-transform ${CARD_Z_CLASSES[idx] ?? "z-10"
-                    }`}
+                  className={`absolute inset-0 will-change-transform ${
+                    CARD_Z_CLASSES[idx] ?? "z-10"
+                  }`}
                 >
                   <button
                     type="button"
-                    onClick={() => setModalProject(project)}
-                    aria-label={`View architecture for ${project.title}`}
-                    className="group relative block w-full h-full text-left bg-[#0B0B0D] border border-white/15 hover:border-white/30 rounded-2xl overflow-hidden shadow-2xl transition-colors duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                    onClick={() => openModal(project, "video", 0)}
+                    onMouseEnter={() => setHoveredCardIndex(idx)}
+                    onMouseLeave={() =>
+                      setHoveredCardIndex((prev) => (prev === idx ? null : prev))
+                    }
+                    aria-label={`Watch ${project.title} product film and screens`}
+                    className="group relative flex flex-col w-full h-full text-left bg-[#0B0B0D] border border-white/15 hover:border-white/35 rounded-2xl overflow-hidden shadow-[0_28px_70px_rgba(0,0,0,0.75)] transition-colors duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                   >
-                    {project.image ? (
-                      <Image
-                        src={project.image}
-                        alt={
-                          project.imageAlt ||
-                          `${project.title} — ${project.category}`
-                        }
-                        fill
-                        sizes="(max-width: 1280px) 42vw, 440px"
-                        className="object-cover grayscale contrast-[1.08] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                      />
-                    ) : (
-                      <div className="absolute inset-0 p-4 pb-20 flex items-center justify-center">
-                        <div className="w-full h-full max-h-[380px]">
-                          <ProjectMockup id={project.id} />
-                        </div>
+                    {/* Crisp Hardware Bevel Top Bar */}
+                    <div className="px-4 py-2.5 bg-[#0E0E11] border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: project.accentColor }}
+                          aria-hidden="true"
+                        />
+                        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-300 truncate">
+                          {project.title} — Featured Showcase
+                        </span>
                       </div>
-                    )}
-
-                    {/* Bottom Overlay Bar (Bold Project Name + Crisp White Arrow) */}
-                    <div className="pointer-events-none absolute bottom-0 inset-x-0 p-5 bg-gradient-to-t from-[#050505] via-[#050505]/85 to-transparent flex items-center justify-between border-t border-white/[0.06]">
-                      <span className="text-base xl:text-lg font-bold uppercase tracking-tight text-[#FFFFFF]">
-                        {project.title}
+                      <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-zinc-400 px-2 py-0.5 rounded bg-white/[0.06] border border-white/[0.08] shrink-0">
+                        {hoveredCardIndex === idx && idx === activeIndex
+                          ? "Previewing"
+                          : `1080p · ${project.videoDuration}`}
                       </span>
-                      <ArrowRight
-                        className="w-4 h-4 text-[#FFFFFF] transition-transform duration-200 group-hover:translate-x-1"
-                        aria-hidden="true"
+                    </div>
+
+                    {/* Featured Cover Page (default) + Hover Live Video Preview */}
+                    <div className="relative flex-1 w-full bg-[#070709] overflow-hidden">
+                      <Image
+                        src={project.posterUrl}
+                        alt={`${project.title} — ${project.tagline}`}
+                        fill
+                        sizes="(max-width: 1280px) 52vw, 630px"
+                        priority={idx === 0}
+                        className="object-cover"
                       />
+                      <video
+                        ref={(el) => {
+                          videoRefs.current[idx] = el;
+                        }}
+                        src={project.videoUrl}
+                        poster={project.posterUrl}
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+                          hoveredCardIndex === idx && idx === activeIndex
+                            ? "opacity-100"
+                            : "opacity-0"
+                        }`}
+                      />
+
+                      {/* Subtle bottom action bar */}
+                      <div className="pointer-events-none absolute bottom-0 inset-x-0 px-5 py-3.5 bg-gradient-to-t from-black/90 via-black/55 to-transparent flex items-center justify-between">
+                        <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-white">
+                          <span className="w-6 h-6 rounded-full bg-white text-[#050505] flex items-center justify-center">
+                            <Play className="w-3 h-3 fill-current ml-0.5" />
+                          </span>
+                          <span>Play with sound</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-200">
+                          <span>{project.screens.length} screens</span>
+                          <ArrowRight
+                            className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </div>
                     </div>
                   </button>
                 </div>
               ))}
             </div>
+
+            {/* Active Project 6-Screen Interactive Filmstrip */}
+            <div className="w-full max-w-[630px] mt-16">
+              <div className="flex items-center justify-between mb-2 px-0.5">
+                <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-zinc-500">
+                  {activeProject.title} — Design Shots (Click any to inspect)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openModal(activeProject, "screens", 0)}
+                  className="font-mono text-[10px] tracking-[0.14em] uppercase text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                >
+                  Open Gallery →
+                </button>
+              </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeProject.id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                  className="grid grid-cols-6 gap-2"
+                >
+                  {activeProject.screens.map((shot, sIdx) => (
+                    <button
+                      key={shot.src}
+                      type="button"
+                      onClick={() => openModal(activeProject, "screens", sIdx)}
+                      title={shot.title}
+                      aria-label={`Open ${activeProject.title} screen ${sIdx + 1}: ${shot.title}`}
+                      className="group relative aspect-[16/10] rounded-lg overflow-hidden bg-[#0E0E11] border border-white/12 hover:border-white/60 transition-all duration-200 hover:-translate-y-1 cursor-pointer"
+                    >
+                      <Image
+                        src={shot.src}
+                        alt={`${activeProject.title} — ${shot.title}`}
+                        fill
+                        sizes="110px"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </button>
+                  ))}
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* ================= MOBILE & TABLET STICKY OVERLAPPING DECK (< 1024px) ================= */}
+      {/* ================= MOBILE & TABLET STICKY DECK (< 1024px) ================= */}
       <div className="block lg:hidden relative w-full bg-[#050505] px-5 sm:px-8 py-20 md:py-28 overflow-x-clip">
-        {/* Subtle monochrome white wavy SVG accent running softly behind the right edge */}
         <div
           className="pointer-events-none absolute inset-0 overflow-hidden z-0"
           aria-hidden="true"
@@ -395,73 +549,100 @@ export function FeaturedEngineeringShowcase({
         </div>
 
         <div className="relative z-10 max-w-2xl mx-auto">
-          {/* Natural-Scrolling Section Header */}
           <div className="mb-10">
             <p className="text-xs font-mono tracking-[0.2em] uppercase text-zinc-500 mb-3">
-              PRODUCTION SYSTEMS
+              WHAT WE BUILD
             </p>
-            <h2
-              className="text-4xl sm:text-5xl font-black uppercase tracking-tighter leading-[0.95] text-white"
-            >
+            <h2 className="text-4xl sm:text-5xl font-black uppercase tracking-tighter leading-[0.95] text-white">
               <span className="block">FEATURED</span>
-              <span className="block">ENGINEERING</span>
+              <span className="block">PROJECTS</span>
             </h2>
           </div>
 
-          {/* Native CSS Sticky Overlapping Card Stack */}
-          <div className="relative flex flex-col gap-6 pb-8">
+          <div className="relative flex flex-col gap-7 pb-8">
             {projects.map((project, index) => (
               <div
                 key={project.id}
                 style={{
-                  top: `calc(76px + ${index * 14}px)`,
+                  top: `calc(72px + ${index * 14}px)`,
                   zIndex: 10 + index,
                 }}
-                className="sticky bg-[#0B0B0D] border border-white/15 rounded-2xl overflow-hidden shadow-[0_-16px_40px_rgba(0,0,0,0.9)] min-h-[460px] sm:min-h-[500px] flex flex-col"
+                className="sticky bg-[#0B0B0D] border border-white/15 rounded-2xl overflow-hidden shadow-[0_-16px_40px_rgba(0,0,0,0.9)] flex flex-col"
               >
-                {/* Top Folder-Lip Bar (remains visible as subsequent cards stack over) */}
-                <div className="px-5 py-3 border-b border-white/10 flex items-center justify-between gap-3 bg-[#0E0E11] shrink-0">
-                  <span className="font-mono text-[11px] text-zinc-400 uppercase tracking-wider truncate">
-                    {project.index} // {project.category}
-                  </span>
+                {/* Top Folder-Lip Bar */}
+                <div className="px-4 sm:px-5 py-3 border-b border-white/10 flex items-center justify-between gap-3 bg-[#0E0E11] shrink-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: project.accentColor }}
+                      aria-hidden="true"
+                    />
+                    <span className="font-mono text-[11px] text-zinc-300 uppercase tracking-wider truncate">
+                      {project.index} // {project.category}
+                    </span>
+                  </div>
                   <span className="font-mono text-[11px] text-zinc-500 tabular-nums shrink-0">
                     {project.index} / {String(projects.length).padStart(2, "0")}
                   </span>
                 </div>
 
-                {/* Visual Preview (16:10) */}
-                <div className="aspect-[16/10] w-full bg-[#070709] border-b border-white/10 overflow-hidden relative shrink-0">
-                  {project.image ? (
-                    <Image
-                      src={project.image}
-                      alt={
-                        project.imageAlt ||
-                        `${project.title} — ${project.category}`
-                      }
-                      fill
-                      sizes="(max-width: 768px) 100vw, 672px"
-                      className="object-cover grayscale contrast-[1.08]"
-                    />
-                  ) : (
-                    <div className="absolute inset-0 p-2.5 sm:p-3 overflow-hidden">
-                      <div className="w-[125%] h-[125%] origin-top-left scale-[0.8] pointer-events-none">
-                        <ProjectMockup id={project.id} />
-                      </div>
-                    </div>
-                  )}
+                {/* Full-Color Hero Poster with Play Trigger */}
+                <button
+                  type="button"
+                  onClick={() => openModal(project, "video", 0)}
+                  aria-label={`Play ${project.title} demo video`}
+                  className="group relative aspect-[16/10] w-full bg-[#070709] border-b border-white/10 overflow-hidden shrink-0 cursor-pointer"
+                >
+                  <Image
+                    src={project.posterUrl}
+                    alt={`${project.title} — ${project.category}`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 672px"
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                    <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/80 border border-white/25 text-white text-xs font-semibold uppercase tracking-[0.12em]">
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>Watch {project.videoDuration}</span>
+                    </span>
+                  </div>
+                </button>
+
+                {/* Scrollable 6-Screen Thumbnail Strip */}
+                <div className="px-4 pt-3 pb-1 flex gap-2 overflow-x-auto bg-[#09090B] border-b border-white/[0.06]">
+                  {project.screens.map((shot, sIdx) => (
+                    <button
+                      key={shot.src}
+                      type="button"
+                      onClick={() => openModal(project, "screens", sIdx)}
+                      aria-label={`View ${project.title} screen ${sIdx + 1}: ${shot.title}`}
+                      className="relative w-24 aspect-[16/10] rounded-md overflow-hidden border border-white/15 shrink-0 cursor-pointer"
+                    >
+                      <Image
+                        src={shot.src}
+                        alt={shot.title}
+                        fill
+                        sizes="96px"
+                        className="object-cover"
+                      />
+                    </button>
+                  ))}
                 </div>
 
-                {/* Compact Card Body */}
+                {/* Card Body */}
                 <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-3">
                   <div className="flex flex-col gap-2.5">
                     <p className="text-2xl font-black uppercase tracking-tight text-white">
                       {project.title}
                     </p>
-                    <p className="text-sm text-zinc-400 leading-relaxed line-clamp-3">
+                    <p className="text-sm text-zinc-400 leading-relaxed">
                       {project.description}
                     </p>
-                    <p className="text-xs font-mono text-zinc-200 border-l border-white/25 pl-2.5 mt-0.5">
-                      {project.metric}
+                    <p
+                      className="text-xs font-mono text-zinc-200 border-l-2 pl-2.5 mt-0.5"
+                      style={{ borderColor: project.accentColor }}
+                    >
+                      {project.highlights}
                     </p>
                     <div className="flex flex-wrap gap-1.5 mt-0.5">
                       {project.tags.map((tag) => (
@@ -475,17 +656,24 @@ export function FeaturedEngineeringShowcase({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setModalProject(project)}
-                    className="group/btn mt-2 w-full sm:w-auto sm:self-start inline-flex items-center justify-center gap-2 rounded-full bg-white text-[#050505] hover:bg-zinc-200 active:scale-[0.98] transition-transform px-5 py-3 font-semibold text-xs uppercase tracking-[0.12em] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    <span>View Architecture</span>
-                    <ArrowRight
-                      className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </button>
+                  <div className="mt-2 flex flex-wrap gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => openModal(project, "video", 0)}
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-full bg-white text-[#050505] hover:bg-zinc-200 active:scale-[0.98] transition-transform px-5 py-2.5 font-semibold text-xs uppercase tracking-[0.12em] cursor-pointer"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>Watch Demo</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openModal(project, "screens", 0)}
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-full bg-[#0E0E11] border border-white/15 text-white hover:border-white/35 active:scale-[0.98] transition-transform px-4 py-2.5 font-semibold text-xs uppercase tracking-[0.12em] cursor-pointer"
+                    >
+                      <Images className="w-3.5 h-3.5" />
+                      <span>{project.screens.length} Screens</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -493,9 +681,22 @@ export function FeaturedEngineeringShowcase({
         </div>
       </div>
 
-      <ArchitectureModal
-        project={modalProject}
-        onClose={() => setModalProject(null)}
+      <ProjectShowcaseModal
+        project={modalState?.project ?? null}
+        nextProject={
+          modalState
+            ? projects[
+                (projects.findIndex((p) => p.id === modalState.project.id) + 1) %
+                  projects.length
+              ]
+            : null
+        }
+        initialTab={modalState?.tab ?? "video"}
+        initialScreenIndex={modalState?.screenIndex ?? 0}
+        onSelectProject={(nextProj, tab) =>
+          setModalState({ project: nextProj, tab, screenIndex: 0 })
+        }
+        onClose={() => setModalState(null)}
       />
     </>
   );

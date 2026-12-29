@@ -29,13 +29,14 @@ export function ContactFooterSection() {
               }}
             >
               <span className="block">LET&apos;S BUILD</span>
-              <span className="block">INTELLIGENT</span>
-              <span className="block">SYSTEMS.</span>
+              <span className="block">YOUR NEXT</span>
+              <span className="block">AI PRODUCT.</span>
             </h2>
 
             <p className="text-[#A1A1AA] text-sm sm:text-base leading-relaxed mt-5 sm:mt-6 max-w-md">
-              Talk directly to the two engineers who will architect and ship your
-              system.
+              Talk directly with Daniyal &amp; Hassan — no sales reps, no agency
+              layers. Bring your workflow problem and we&apos;ll map out a clear,
+              practical plan.
             </p>
 
             {/* Action Buttons */}
@@ -46,7 +47,7 @@ export function ContactFooterSection() {
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center bg-[#FFFFFF] text-[#050505] hover:bg-zinc-200 active:scale-[0.98] font-semibold text-xs sm:text-sm tracking-wide uppercase px-6 py-4 rounded-lg transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                BOOK A TECHNICAL CALL
+                BOOK A FREE INTRO CALL
               </a>
 
               <CopyEmailButton />
