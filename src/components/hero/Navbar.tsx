@@ -96,7 +96,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="fixed top-0 inset-x-0 z-50 bg-[#111111]/95 backdrop-blur-md border-b border-white/[0.08]">
+      <header className="relative z-50 bg-[#111111] border-b border-white/[0.08]">
         <div className="max-w-[1220px] mx-auto px-5 sm:px-8 h-14 lg:h-16 flex items-center justify-between gap-4">
           {/* Left: Brand Mark + Availability Indicator */}
           <div className="flex items-center gap-3 lg:gap-4 min-w-0">

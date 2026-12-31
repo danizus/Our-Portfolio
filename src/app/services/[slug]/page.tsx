@@ -130,7 +130,7 @@ export default async function ServiceDetailPage({
       />
 
       {/* Minimal Top Bar */}
-      <header className="sticky top-0 z-50 bg-[#111111]/95 backdrop-blur-md border-b border-white/[0.08]">
+      <header className="relative z-50 bg-[#111111] border-b border-white/[0.08]">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 h-16 flex items-center justify-between gap-4">
           <Link
             href="/"
@@ -154,7 +154,7 @@ export default async function ServiceDetailPage({
       <main>
         {/* 1. Full-Black Hero Header (#050505) */}
         <section className="w-full bg-[#050505] text-[#FFFFFF] border-b border-white/[0.08]">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 py-20 md:py-28 lg:py-32">
+          <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 pt-8 md:pt-10 lg:pt-12 pb-20 md:pb-28 lg:pb-32">
             <p className="font-mono text-xs tracking-[0.2em] uppercase text-[#71717A]">
               {service.index} // {service.eyebrow.replace("SERVICE // ", "")}
             </p>

@@ -127,7 +127,7 @@ export default async function ProjectCaseStudyPage({
       />
 
       {/* 1. TOP NAV BAR */}
-      <header className="sticky top-0 z-50 bg-[#050505]/92 backdrop-blur-md border-b border-white/10">
+      <header className="relative z-50 bg-[#050505] border-b border-white/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           <Link
             href="/#work"
@@ -144,7 +144,7 @@ export default async function ProjectCaseStudyPage({
       </header>
 
       {/* 2. HERO + EXISTING SHOWCASE VIDEO */}
-      <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-14 sm:pt-20 pb-10">
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-6 md:pt-8 lg:pt-10 pb-10">
         <div className="max-w-4xl">
           <p className="font-mono text-xs tracking-[0.2em] uppercase text-zinc-500">
             BUSINESS CASE · {project.index} /{" "}

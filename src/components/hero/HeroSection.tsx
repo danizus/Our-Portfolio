@@ -180,7 +180,7 @@ export function HeroSection() {
       ref={heroRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative z-10 scroll-mt-20 pt-14 lg:pt-16 w-full min-h-[100svh] lg:h-[100svh] lg:min-h-[700px] lg:max-h-[900px] bg-[#FAFAFA] overflow-hidden flex flex-col justify-between border-b border-[#E5E7EB]"
+      className="relative z-10 w-full min-h-[calc(100svh-3.5rem)] lg:h-[calc(100svh-4rem)] lg:min-h-[636px] lg:max-h-[836px] bg-[#FAFAFA] overflow-hidden flex flex-col justify-between border-b border-[#E5E7EB]"
     >
       {/* 1. CONNECTED SPLIT BACKGROUNDS: Always visible behind portrait on mobile, tablet & desktop */}
       <SplitBackgrounds
@@ -199,7 +199,7 @@ export function HeroSection() {
             ? undefined
             : { opacity: copyScrollOpacity, y: copyScrollY }
         }
-        className="relative z-30 pt-6 sm:pt-7 lg:pt-4 px-5 sm:px-8 text-center max-w-[820px] mx-auto will-change-transform"
+        className="relative z-30 pt-5 sm:pt-6 md:pt-8 lg:pt-9 px-5 sm:px-8 text-center max-w-[820px] mx-auto will-change-transform"
       >
         <motion.h1
           initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
