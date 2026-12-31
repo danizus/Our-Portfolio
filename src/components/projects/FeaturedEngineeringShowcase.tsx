@@ -295,8 +295,8 @@ export function FeaturedEngineeringShowcase({
                     aria-hidden={!isActive}
                     className={`col-start-1 row-start-1 transition-all duration-300 ease-out ${
                       isActive
-                        ? "opacity-100 translate-y-0 pointer-events-auto"
-                        : "opacity-0 translate-y-3 pointer-events-none"
+                        ? "relative z-10 opacity-100 translate-y-0 pointer-events-auto"
+                        : "z-0 opacity-0 translate-y-3 pointer-events-none"
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
@@ -311,7 +311,13 @@ export function FeaturedEngineeringShowcase({
                     </div>
 
                     <h3 className="text-3xl xl:text-4xl font-bold uppercase tracking-tight text-[#FFFFFF] mt-2">
-                      {project.title}
+                      <Link
+                        href={`/projects/${project.slug}`}
+                        tabIndex={isActive ? 0 : -1}
+                        className="hover:opacity-80 hover:underline underline-offset-4 decoration-white/40 transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-sm"
+                      >
+                        {project.title}
+                      </Link>
                     </h3>
 
                     <p className="text-[#A1A1AA] text-sm xl:text-[15px] leading-relaxed mt-3">
@@ -642,7 +648,12 @@ export function FeaturedEngineeringShowcase({
                 <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-2.5">
                   <div className="flex flex-col gap-2">
                     <p className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white">
-                      {project.title}
+                      <Link
+                        href={`/projects/${project.slug}`}
+                        className="hover:opacity-80 hover:underline underline-offset-4 decoration-white/40 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white rounded-sm"
+                      >
+                        {project.title}
+                      </Link>
                     </p>
                     <p className="text-[13px] sm:text-sm text-zinc-400 leading-relaxed line-clamp-3">
                       {project.description}
