@@ -134,10 +134,12 @@ export default async function ServiceDetailPage({
         <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 h-16 flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-[13px] font-medium text-[#D4D4D8] hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 shrink-0 whitespace-nowrap text-[13px] font-medium text-[#D4D4D8] hover:text-white transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Back to Main Site</span>
+            <span>
+              Back<span className="hidden sm:inline"> to Main Site</span>
+            </span>
           </Link>
 
           <a
@@ -154,13 +156,13 @@ export default async function ServiceDetailPage({
       <main>
         {/* 1. Full-Black Hero Header (#050505) */}
         <section className="w-full bg-[#050505] text-[#FFFFFF] border-b border-white/[0.08]">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 pt-8 md:pt-10 lg:pt-12 pb-20 md:pb-28 lg:pb-32">
+          <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 pt-8 md:pt-10 lg:pt-12 pb-14 sm:pb-20 md:pb-28 lg:pb-32">
             <p className="font-mono text-xs tracking-[0.2em] uppercase text-[#71717A]">
               {service.index} // {service.eyebrow.replace("SERVICE // ", "")}
             </p>
 
             <h1
-              className="mt-4 max-w-4xl text-[clamp(2.2rem,7.2vw,4.75rem)] font-black uppercase tracking-tighter leading-[0.96] bg-clip-text text-transparent"
+              className="mt-4 max-w-4xl text-[clamp(1.85rem,7vw,4.75rem)] font-black uppercase tracking-tighter leading-[0.96] bg-clip-text text-transparent"
               style={{
                 backgroundImage:
                   "linear-gradient(180deg, #FFFFFF 20%, #A1A1AA 100%)",
@@ -189,7 +191,7 @@ export default async function ServiceDetailPage({
 
         {/* 2. Crisp White Middle Section (#FAFAFA): Problems vs. Deliverables + Stack */}
         <section className="w-full bg-[#FAFAFA] text-[#09090B] border-b border-[#E5E7EB]">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 py-20 md:py-28 lg:py-32">
+          <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 py-14 sm:py-20 md:py-28 lg:py-32">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
               {/* Problems We Eliminate */}
               <div className="lg:col-span-5">
@@ -270,7 +272,7 @@ export default async function ServiceDetailPage({
 
         {/* 3. Full-Black FAQ & Direct CTA Section (#050505) */}
         <section className="w-full bg-[#050505] text-[#FFFFFF]">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 py-20 md:py-28 lg:py-32">
+          <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 py-14 sm:py-20 md:py-28 lg:py-32">
             {/* 3-Item FAQ List */}
             <div className="max-w-3xl">
               <p className="font-mono text-xs tracking-[0.2em] uppercase text-[#71717A] mb-3">
@@ -298,7 +300,7 @@ export default async function ServiceDetailPage({
             </div>
 
             {/* Compact Direct-to-Engineer CTA Block */}
-            <div className="mt-16 md:mt-20 rounded-2xl bg-[#0E0E11] border border-white/[0.08] p-8 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="mt-14 md:mt-20 rounded-2xl bg-[#0E0E11] border border-white/[0.08] p-6 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div>
                 <p className="font-mono text-xs tracking-[0.2em] uppercase text-[#71717A] mb-3">
                   DIRECT TO DANIYAL &amp; HASSAN

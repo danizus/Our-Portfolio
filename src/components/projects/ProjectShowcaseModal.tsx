@@ -293,7 +293,7 @@ export function ProjectShowcaseModal({
               </button>
             </div>
 
-            <div className="grid grid-cols-6 gap-2">
+            <div className="flex overflow-x-auto gap-2 pb-1 sm:grid sm:grid-cols-6 sm:overflow-visible sm:pb-0">
               {project.screens.map((shot, idx) => {
                 const isSelected = idx === screenIndex;
                 return (
@@ -302,7 +302,7 @@ export function ProjectShowcaseModal({
                     type="button"
                     onClick={() => goToScreen(idx)}
                     aria-label={`View screen ${idx + 1}: ${shot.title}`}
-                    className={`relative aspect-[16/10] rounded-lg overflow-hidden border transition-all cursor-pointer ${
+                    className={`relative w-20 sm:w-auto shrink-0 aspect-[16/10] rounded-lg overflow-hidden border transition-all cursor-pointer ${
                       isSelected
                         ? "border-white ring-1 ring-white/40"
                         : "border-white/10 opacity-60 hover:opacity-100"

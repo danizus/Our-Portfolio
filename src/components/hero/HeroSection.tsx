@@ -180,7 +180,7 @@ export function HeroSection() {
       ref={heroRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative z-10 w-full min-h-[calc(100svh-3.5rem)] lg:h-[calc(100svh-4rem)] lg:min-h-[636px] lg:max-h-[836px] bg-[#FAFAFA] overflow-hidden flex flex-col justify-between border-b border-[#E5E7EB]"
+      className="relative z-10 w-full min-h-0 lg:h-[calc(100svh-4rem)] lg:min-h-[636px] lg:max-h-[836px] bg-[#FAFAFA] overflow-hidden flex flex-col justify-between border-b border-[#E5E7EB]"
     >
       {/* 1. CONNECTED SPLIT BACKGROUNDS: Always visible behind portrait on mobile, tablet & desktop */}
       <SplitBackgrounds
@@ -486,7 +486,16 @@ export function HeroSection() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <div className="rounded-xl bg-white/95 border border-[#E5E7EB] p-4 shadow-[0_8px_24px_rgba(9,9,11,0.05)]">
+            <button
+              type="button"
+              onClick={() => toggleMobileFocus("hassan")}
+              aria-pressed={mobileFocus === "hassan"}
+              className={`text-left rounded-xl bg-white/95 border p-4 shadow-[0_8px_24px_rgba(9,9,11,0.05)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#09090B] ${
+                mobileFocus === "hassan"
+                  ? "border-[#09090B] ring-1 ring-[#09090B]/15"
+                  : "border-[#E5E7EB] hover:border-[#A1A1AA]"
+              }`}
+            >
               <p className="font-mono text-[10px] tracking-[0.13em] uppercase text-[#666666]">
                 HASSAN • INTELLIGENCE &amp; SAFETY
               </p>
@@ -499,8 +508,17 @@ export function HeroSection() {
               <p className="mt-1.5 text-[13px] leading-relaxed text-[#52525B]">
                 Training, document parsing, multi-agent logic &amp; AI security.
               </p>
-            </div>
-            <div className="rounded-xl bg-white/95 border border-[#E5E7EB] p-4 shadow-[0_8px_24px_rgba(9,9,11,0.05)] text-right">
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleMobileFocus("daniyal")}
+              aria-pressed={mobileFocus === "daniyal"}
+              className={`text-right rounded-xl bg-white/95 border p-4 shadow-[0_8px_24px_rgba(9,9,11,0.05)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#09090B] ${
+                mobileFocus === "daniyal"
+                  ? "border-[#09090B] ring-1 ring-[#09090B]/15"
+                  : "border-[#E5E7EB] hover:border-[#A1A1AA]"
+              }`}
+            >
               <p className="font-mono text-[10px] tracking-[0.13em] uppercase text-[#666666]">
                 DANIYAL • SYSTEMS &amp; INTEGRATION
               </p>
@@ -513,7 +531,7 @@ export function HeroSection() {
               <p className="mt-1.5 text-[13px] leading-relaxed text-[#52525B]">
                 Harnessing AI into full-stack apps, resilient APIs &amp; cloud systems.
               </p>
-            </div>
+            </button>
           </div>
         </div>
       </div>

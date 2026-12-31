@@ -568,7 +568,7 @@ export function BreakItSection() {
     <section
       id="play"
       ref={sectionRef}
-      className="relative z-20 scroll-mt-20 w-full bg-[#FAFAFA] text-[#09090B] border-t border-[#E5E7EB]"
+      className="relative z-20 w-full bg-[#FAFAFA] text-[#09090B] border-t border-[#E5E7EB]"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 py-20 md:py-28 lg:py-36">
         {/* Centered Header */}
@@ -606,10 +606,10 @@ export function BreakItSection() {
               </span>
             </div>
 
-            {/* Responsive Aspect-Ratio Canvas Arena: 4/5 Mobile · 4/3 Tablet · 16/9 Desktop */}
+            {/* Responsive Aspect-Ratio Canvas Arena: 1/1 Mobile · 4/3 Tablet · 16/9 Desktop */}
             <div
               ref={arenaRef}
-              className="relative w-full aspect-[4/5] sm:aspect-[4/3] lg:aspect-[16/9] bg-[#FFFFFF]"
+              className="relative w-full aspect-square sm:aspect-[4/3] lg:aspect-[16/9] bg-[#FFFFFF]"
             >
               <canvas
                 ref={canvasRef}
@@ -776,7 +776,8 @@ export function BreakItSection() {
               </motion.span>
             </button>
             <span className="font-mono text-[11px] tracking-wider uppercase text-[#71717A]">
-              MOVE CURSOR OR DRAG TO PLAY
+              <span className="hidden lg:inline">MOVE CURSOR OR DRAG TO PLAY</span>
+              <span className="lg:hidden">DRAG SLIDER OR CANVAS TO PLAY</span>
             </span>
           </div>
         </motion.div>

@@ -6,7 +6,7 @@ export function IntroSection() {
   return (
     <section
       id="intro"
-      className="relative z-20 scroll-mt-20 w-full bg-[#050505] text-[#FFFFFF] border-b border-white/[0.08]"
+      className="relative z-20 w-full bg-[#050505] text-[#FFFFFF] border-b border-white/[0.08]"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 pt-20 md:pt-28 lg:pt-36">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">

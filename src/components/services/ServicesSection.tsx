@@ -5,7 +5,7 @@ export function ServicesSection() {
   return (
     <section
       id="services"
-      className="relative z-20 scroll-mt-20 w-full bg-[#FAFAFA] text-[#09090B]"
+      className="relative z-20 w-full bg-[#FAFAFA] text-[#09090B]"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 py-20 md:py-28 lg:py-36">
         {/* Right-Aligned Editorial Header (Server-Rendered) */}

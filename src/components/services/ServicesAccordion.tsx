@@ -72,7 +72,7 @@ export function ServicesAccordion() {
                 onClick={() => toggleRow(service.id)}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
-                className="group w-full flex items-center justify-between gap-3 sm:gap-4 py-5 md:py-7 px-0 hover:px-2 focus-visible:px-2 text-left cursor-pointer active:scale-[0.99] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#09090B]"
+                className="group w-full flex items-center justify-between gap-3 sm:gap-4 py-5 md:py-7 px-0 lg:hover:px-2 focus-visible:px-2 text-left cursor-pointer active:scale-[0.99] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#09090B]"
               >
                 <div className="flex items-center gap-4 sm:gap-5 min-w-0">
                   <span

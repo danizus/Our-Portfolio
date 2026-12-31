@@ -82,7 +82,7 @@ export function TechStackMarquee() {
       id="stack"
       data-paused={!inView}
       aria-label="Core engineering and AI tech stack"
-      className="scroll-mt-20 mt-14 lg:mt-20 w-full overflow-hidden marquee-mask space-y-3"
+      className="mt-14 lg:mt-20 w-full overflow-hidden marquee-mask space-y-3"
     >
       {MARQUEE_ROWS.map((row) => (
         <div key={row.id} className="marquee-row flex overflow-hidden">

@@ -10,7 +10,7 @@ export function ContactFooterSection() {
   return (
     <footer
       id="contact"
-      className="relative z-20 scroll-mt-20 w-full bg-[#050505] text-[#FFFFFF] border-t border-white/[0.08]"
+      className="relative z-20 w-full bg-[#050505] text-[#FFFFFF] border-t border-white/[0.08]"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 pt-20 md:pt-28 lg:pt-36 pb-10">
         {/* Two-Column Contact Layout (Server-Rendered) */}
@@ -22,7 +22,7 @@ export function ContactFooterSection() {
             </p>
 
             <h2
-              className="text-[clamp(2.4rem,10.5vw,4.5rem)] lg:text-7xl font-black uppercase tracking-tighter leading-[0.92] bg-clip-text text-transparent"
+              className="text-[clamp(2.1rem,9.5vw,4.5rem)] lg:text-7xl font-black uppercase tracking-tighter leading-[0.92] bg-clip-text text-transparent"
               style={{
                 backgroundImage:
                   "linear-gradient(180deg, #FFFFFF 20%, #A1A1AA 100%)",

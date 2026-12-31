@@ -131,7 +131,7 @@ export default async function ProjectCaseStudyPage({
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           <Link
             href="/#work"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-zinc-300 hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 shrink-0 whitespace-nowrap text-xs sm:text-sm font-medium text-zinc-300 hover:text-white transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Back to Projects</span>
@@ -152,7 +152,7 @@ export default async function ProjectCaseStudyPage({
           </p>
 
           <h1
-            className="mt-3 text-[clamp(2.5rem,9vw,5.25rem)] font-black uppercase tracking-tighter leading-[0.92] bg-clip-text text-transparent"
+            className="mt-3 text-[clamp(2rem,8.5vw,5.25rem)] font-black uppercase tracking-tighter leading-[0.92] bg-clip-text text-transparent"
             style={{
               backgroundImage:
                 "linear-gradient(180deg, #FFFFFF 20%, #A1A1AA 100%)",

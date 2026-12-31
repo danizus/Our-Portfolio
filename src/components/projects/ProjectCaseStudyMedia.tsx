@@ -61,7 +61,7 @@ export function CaseStudyVideoPlayer({
           type="button"
           onClick={handlePlayWithSound}
           aria-label={`Play ${title} product film with sound`}
-          className="group absolute inset-0 flex items-end justify-between p-5 sm:p-7 bg-gradient-to-t from-black/80 via-black/15 to-transparent hover:from-black/85 transition-colors cursor-pointer"
+          className="group absolute inset-0 flex items-end justify-between gap-2 p-3.5 sm:p-7 bg-gradient-to-t from-black/80 via-black/15 to-transparent hover:from-black/85 transition-colors cursor-pointer"
         >
           <span className="inline-flex items-center gap-2.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-full bg-white text-[#050505] group-hover:bg-zinc-200 text-xs font-bold uppercase tracking-[0.12em] shadow-xl transition-transform group-hover:scale-[1.03]">
             <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
@@ -175,15 +175,6 @@ export function CaseStudyGallery({
                 onClick={() => setActiveIdx(null)}
                 className="fixed inset-0 z-[100] bg-black/92 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
               >
-                <button
-                  type="button"
-                  onClick={() => setActiveIdx(null)}
-                  aria-label="Close lightbox"
-                  className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-10 h-10 rounded-full bg-[#0E0E11] border border-white/20 hover:bg-white hover:text-[#050505] text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-
                 <motion.div
                   initial={
                     prefersReducedMotion
@@ -198,9 +189,24 @@ export function CaseStudyGallery({
                   }
                   transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-5xl flex flex-col gap-4"
+                  className="w-full max-w-5xl flex flex-col gap-3"
                 >
-                  <div className="relative w-full aspect-[16/10] max-h-[72vh] rounded-2xl overflow-hidden bg-[#050505] border border-white/15">
+                  <div className="flex items-center justify-between gap-3 px-1">
+                    <span className="font-mono text-xs tracking-[0.16em] text-zinc-400 tabular-nums">
+                      {String(activeIdx + 1).padStart(2, "0")} /{" "}
+                      {String(total).padStart(2, "0")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveIdx(null)}
+                      aria-label="Close lightbox"
+                      className="w-10 h-10 rounded-full bg-[#0E0E11] border border-white/20 hover:bg-white hover:text-[#050505] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="relative w-full aspect-[16/10] max-h-[62dvh] sm:max-h-[72vh] rounded-2xl overflow-hidden bg-[#050505] border border-white/15">
                     <Image
                       src={current.src}
                       alt={`${projectTitle} — ${current.title}`}
@@ -229,19 +235,13 @@ export function CaseStudyGallery({
                     </button>
                   </div>
 
-                  <div className="flex flex-wrap items-start justify-between gap-3 px-1">
-                    <div>
-                      <p className="text-sm sm:text-base font-semibold text-white">
-                        {current.title}
-                      </p>
-                      <p className="mt-1 text-xs sm:text-sm text-[#A1A1AA] max-w-2xl">
-                        {current.caption}
-                      </p>
-                    </div>
-                    <span className="font-mono text-xs tracking-[0.16em] text-zinc-400 tabular-nums shrink-0 pt-0.5">
-                      {String(activeIdx + 1).padStart(2, "0")} /{" "}
-                      {String(total).padStart(2, "0")}
-                    </span>
+                  <div className="px-1">
+                    <p className="text-sm sm:text-base font-semibold text-white">
+                      {current.title}
+                    </p>
+                    <p className="mt-1 text-xs sm:text-sm text-[#A1A1AA] max-w-2xl">
+                      {current.caption}
+                    </p>
                   </div>
                 </motion.div>
               </motion.div>
