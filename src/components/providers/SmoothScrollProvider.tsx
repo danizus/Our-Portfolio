@@ -112,7 +112,9 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     },
     scrollToTarget: (target) => {
       if (lenisRef.current) {
-        if (typeof target === "number" || target === "#top") {
+        if (typeof target === "number") {
+          lenisRef.current.scrollTo(target, { duration: 1.0 });
+        } else if (target === "#top") {
           lenisRef.current.scrollTo(0, { duration: 1.2 });
         } else {
           const el = document.querySelector(target);
@@ -123,7 +125,9 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
             });
           }
         }
-      } else if (typeof target === "number" || target === "#top") {
+      } else if (typeof target === "number") {
+        window.scrollTo({ top: target, behavior: "smooth" });
+      } else if (target === "#top") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         const el = document.querySelector(target);

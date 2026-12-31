@@ -227,7 +227,7 @@ export function FeaturedEngineeringShowcase({
       setActiveIndex(idx);
       return;
     }
-    const targetProgress = idx === 0 ? 0.02 : idx === 1 ? 0.5 : 0.92;
+    const targetProgress = idx === 0 ? 0.01 : idx === 1 ? 0.43 : 0.92;
     const targetY = st.start + (st.end - st.start) * targetProgress;
     scrollToTarget(targetY);
   };

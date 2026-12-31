@@ -18,9 +18,9 @@ export const CONTACT_CONFIG = {
       name: "Daniyal",
       role: "Platform Engineer",
       /** Replace with Daniyal's LinkedIn or GitHub URL */
-      url: "https://linkedin.com",
+      url: "https://www.linkedin.com/in/daniyal-ahmed25/",
       sameAs: [
-        "https://linkedin.com/in/daniyal-placeholder",
+        "https://www.linkedin.com/in/daniyal-ahmed25/",
         "https://github.com/daniyal-placeholder",
       ],
     },
@@ -28,9 +28,9 @@ export const CONTACT_CONFIG = {
       name: "Hassan",
       role: "AI Engineer",
       /** Replace with Hassan's LinkedIn or GitHub URL */
-      url: "https://linkedin.com",
+      url: "https://www.linkedin.com/in/hassan-siddiqui-903085270/",
       sameAs: [
-        "https://linkedin.com/in/hassan-placeholder",
+        "https://www.linkedin.com/in/hassan-siddiqui-903085270/",
         "https://github.com/hassan-placeholder",
       ],
     },
