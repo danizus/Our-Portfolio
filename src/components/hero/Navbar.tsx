@@ -30,39 +30,39 @@ export function Navbar() {
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    const visibleRatios = new Map<string, number>();
+    let rafId = 0;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          visibleRatios.set(entry.target.id, entry.intersectionRatio);
-        });
+    const updateActive = () => {
+      rafId = 0;
+      const center = window.innerHeight * 0.42;
+      let matched = "top";
 
-        let bestId = "top";
-        let bestRatio = -1;
-        visibleRatios.forEach((ratio, id) => {
-          if (ratio > bestRatio) {
-            bestRatio = ratio;
-            bestId = id;
-          }
-        });
-
-        if (bestRatio > 0.02) {
-          setActiveSection(bestId);
+      for (const id of OBSERVED_SECTIONS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= center && rect.bottom >= center) {
+          matched = id;
+          break;
         }
-      },
-      {
-        rootMargin: "-15% 0px -35% 0px",
-        threshold: [0, 0.1, 0.25, 0.5, 0.75],
       }
-    );
 
-    OBSERVED_SECTIONS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
+      setActiveSection((prev) => (prev !== matched ? matched : prev));
+    };
 
-    return () => observer.disconnect();
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateActive);
+    };
+
+    updateActive();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   // Lock body scroll & support Escape when full-screen mobile overlay is open
@@ -134,8 +134,8 @@ export function Navbar() {
             {/* Compact pulsing availability dot on < lg */}
             <span
               className="lg:hidden relative flex h-2 w-2 shrink-0"
-              title="Available for Freelance Projects"
-              aria-label="Available for Freelance Projects"
+              title="Available for New Builds"
+              aria-label="Available for New Builds"
             >
               <span className="status-pulse absolute inline-flex h-full w-full rounded-full bg-[#34D399]/75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-[#34D399]" />
@@ -148,7 +148,7 @@ export function Navbar() {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#34D399]" />
               </span>
               <span className="text-[11px] font-medium text-[#D4D4D4] tracking-tight whitespace-nowrap">
-                Available for Freelance Projects
+                Available for New Builds
               </span>
             </div>
           </div>
@@ -230,7 +230,7 @@ export function Navbar() {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#34D399]" />
                 </span>
                 <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-zinc-300">
-                  Available for Freelance Projects
+                  Available for New Builds
                 </span>
               </div>
 

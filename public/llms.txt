@@ -2,6 +2,12 @@
 
 > Two independent engineers (Hassan, AI Engineer; Daniyal, Platform Engineer) building production AI systems, custom chatbots, automated document parsing, workflow automation, and full-stack platforms directly for businesses and startups—with zero agency bloat.
 
+## Featured Project Case Studies
+
+- [CallAgent — AI Outbound Sales Copilot](https://yourdomain.com/projects/callagent): Live call sheet with tailored scripts, one-click AI objection replies, account briefs, and instant meeting wrap-up.
+- [SocialAgent — AI Multi-Channel Content Studio](https://yourdomain.com/projects/socialagent): Turns one product brief into four channel-native posts (LinkedIn, X, Instagram, Facebook) behind human approval.
+- [LeadAgent — AI B2B Lead Qualification & Scoring](https://yourdomain.com/projects/leadagent): Interactive market map narrowing 420 companies to 14 fits with transparent 100-point rubric scoring and CRM export.
+
 ## Core Service Pages
 
 - [AI Document Parsing & Invoice Automation](https://yourdomain.com/services/document-parsing-automation): Automate invoice data entry, PDF-to-Excel/CRM pipelines, contract extraction, OCR/Vision, and schema-validated JSON outputs.

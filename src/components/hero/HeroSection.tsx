@@ -199,7 +199,7 @@ export function HeroSection() {
             ? undefined
             : { opacity: copyScrollOpacity, y: copyScrollY }
         }
-        className="relative z-30 pt-6 sm:pt-7 lg:pt-6 px-5 sm:px-8 text-center max-w-[820px] mx-auto will-change-transform"
+        className="relative z-30 pt-6 sm:pt-7 lg:pt-4 px-5 sm:px-8 text-center max-w-[820px] mx-auto will-change-transform"
       >
         <motion.h1
           initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
@@ -215,7 +215,7 @@ export function HeroSection() {
           initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.06, ease: EASE_OUT_EXPO }}
-          className="mt-2.5 text-sm sm:text-[15px] text-[#52525B] max-w-[560px] mx-auto leading-relaxed"
+          className="mt-2 text-sm sm:text-[15px] text-[#52525B] max-w-[560px] mx-auto leading-relaxed"
         >
           We design and build practical AI software, workflow automation, and web apps that save your team hours every week.
         </motion.p>
@@ -225,7 +225,7 @@ export function HeroSection() {
           initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.11, ease: EASE_OUT_EXPO }}
-          className="mt-4 flex flex-wrap items-center justify-center gap-2.5"
+          className="mt-3 flex flex-wrap items-center justify-center gap-2.5"
         >
           <a
             href="#work"
@@ -315,7 +315,7 @@ export function HeroSection() {
                 : { scale: 1 }
             }
             transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-            className="relative aspect-[3/2] w-[106%] -mx-[3%] sm:w-[92%] sm:mx-0 md:w-[82%] md:max-w-[660px] lg:w-[760px] xl:w-[820px] will-change-transform"
+            className="relative aspect-[3/2] w-[106%] -mx-[3%] sm:w-[92%] sm:mx-0 md:w-[82%] md:max-w-[660px] lg:w-[660px] xl:w-[780px] will-change-transform"
           >
             <motion.div
               className="absolute inset-0 pointer-events-none"

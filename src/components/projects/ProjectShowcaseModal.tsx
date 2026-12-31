@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
@@ -10,6 +11,7 @@ import {
   ChevronRight,
   Images,
   Play,
+  VolumeX,
   X,
 } from "lucide-react";
 import type { ProjectItem } from "@/data/projects";
@@ -39,28 +41,59 @@ export function ProjectShowcaseModal({
   const [activeTab, setActiveTab] = useState<ShowcaseModalTab>(initialTab);
   const [screenIndex, setScreenIndex] = useState(initialScreenIndex);
   const [slideDir, setSlideDir] = useState(1);
-  const [videoStarted, setVideoStarted] = useState(false);
+  const [autoplayMutedFallback, setAutoplayMutedFallback] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const modalVideoRef = useRef<HTMLVideoElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const { scrollToTarget } = useSmoothScroll();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!project) return;
     setActiveTab(initialTab);
     setScreenIndex(initialScreenIndex);
     setSlideDir(1);
-    setVideoStarted(false);
+    setAutoplayMutedFallback(false);
   }, [project, initialTab, initialScreenIndex]);
 
-  const handleStartModalVideo = () => {
-    setVideoStarted(true);
-    requestAnimationFrame(() => {
+  // Immediately play video with sound whenever opening or switching to the Product Film tab
+  useEffect(() => {
+    if (!project || activeTab !== "video") return;
+    setAutoplayMutedFallback(false);
+
+    const frame = requestAnimationFrame(() => {
       const v = modalVideoRef.current;
-      if (v) {
-        const p = v.play();
-        if (p && typeof p.catch === "function") p.catch(() => {});
+      if (!v) return;
+      v.currentTime = 0;
+      v.muted = false;
+      const playPromise = v.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          // Strict autoplay fallback: start muted and offer top-right Unmute pill
+          if (!modalVideoRef.current) return;
+          modalVideoRef.current.muted = true;
+          setAutoplayMutedFallback(true);
+          const mutedPlay = modalVideoRef.current.play();
+          if (mutedPlay && typeof mutedPlay.catch === "function") {
+            mutedPlay.catch(() => {});
+          }
+        });
       }
     });
+
+    return () => cancelAnimationFrame(frame);
+  }, [project, activeTab]);
+
+  const handleUnmute = () => {
+    const v = modalVideoRef.current;
+    if (!v) return;
+    v.muted = false;
+    setAutoplayMutedFallback(false);
+    const p = v.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
   };
 
   const totalScreens = project?.screens.length ?? 0;
@@ -104,25 +137,48 @@ export function ProjectShowcaseModal({
 
   const currentScreen = project?.screens[screenIndex] ?? project?.screens[0];
 
-  const TABS: { id: ShowcaseModalTab; label: string; icon: typeof Play }[] = [
-    { id: "video", label: `Product Film (${project?.videoDuration ?? ""})`, icon: Play },
-    { id: "screens", label: `${totalScreens} Screens`, icon: Images },
-    { id: "business", label: "Business Case & AI", icon: Briefcase },
+  const TABS: {
+    id: ShowcaseModalTab;
+    label: string;
+    shortLabel: string;
+    icon: typeof Play;
+  }[] = [
+    {
+      id: "video",
+      label: `Product Film (${project?.videoDuration ?? ""})`,
+      shortLabel: "Film",
+      icon: Play,
+    },
+    {
+      id: "screens",
+      label: `${totalScreens} Screens`,
+      shortLabel: `${totalScreens} Screens`,
+      icon: Images,
+    },
+    {
+      id: "business",
+      label: "Business Case & AI",
+      shortLabel: "Business",
+      icon: Briefcase,
+    },
   ];
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {project && (
         <motion.div
           role="dialog"
           aria-modal="true"
           aria-labelledby={`showcase-title-${project.id}`}
+          data-lenis-prevent
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
           onClick={onClose}
-          className="fixed inset-0 z-[70] bg-black/82 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-[100] bg-black/82 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-6"
         >
           <motion.div
             initial={
@@ -138,40 +194,52 @@ export function ProjectShowcaseModal({
             }
             transition={{ duration: 0.32, ease: EASE_OUT_EXPO }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl bg-[#0B0B0D] border border-white/[0.12] text-white shadow-[0_32px_90px_rgba(0,0,0,0.85)] overflow-hidden"
+            className="w-full max-w-5xl max-h-[92svh] sm:max-h-[92vh] flex flex-col rounded-2xl bg-[#0B0B0D] border border-white/[0.12] text-white shadow-[0_32px_90px_rgba(0,0,0,0.85)] overflow-hidden"
           >
-            {/* Modal Header */}
-            <div className="px-5 sm:px-7 py-4 sm:py-5 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-4 bg-[#0E0E11] shrink-0">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className="w-2 h-2 rounded-full shrink-0"
-                    style={{ backgroundColor: project.accentColor }}
-                    aria-hidden="true"
-                  />
-                  <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#A1A1AA]">
-                    {project.index} // {project.category}
-                  </p>
+            {/* Modal Header — Clean 2-row layout on mobile, single row on md+ */}
+            <div className="px-4 sm:px-7 py-3.5 sm:py-5 border-b border-white/[0.08] flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4 bg-[#0E0E11] shrink-0">
+              <div className="flex items-start justify-between gap-3 min-w-0">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: project.accentColor }}
+                      aria-hidden="true"
+                    />
+                    <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase text-[#A1A1AA] truncate">
+                      {project.index} // {project.category}
+                    </p>
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                    <h3
+                      id={`showcase-title-${project.id}`}
+                      className="text-lg sm:text-2xl font-bold uppercase tracking-tight text-white"
+                    >
+                      {project.title}
+                    </h3>
+                    <span className="text-xs sm:text-sm text-[#A1A1AA]">
+                      {project.tagline}
+                    </span>
+                  </div>
                 </div>
-                <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h3
-                    id={`showcase-title-${project.id}`}
-                    className="text-xl sm:text-2xl font-bold uppercase tracking-tight text-white"
-                  >
-                    {project.title}
-                  </h3>
-                  <span className="text-xs sm:text-sm text-[#A1A1AA]">
-                    {project.tagline}
-                  </span>
-                </div>
+
+                {/* Mobile Close Button (pinned top-right) */}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close project showcase"
+                  className="md:hidden shrink-0 w-9 h-9 rounded-lg border border-white/[0.12] bg-[#050505] hover:bg-[#18181B] flex items-center justify-center text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 w-full md:w-auto">
                 {/* Animated Pill Tabs */}
                 <div
                   role="tablist"
                   aria-label={`${project.title} showcase views`}
-                  className="inline-flex items-center p-1 rounded-lg bg-[#050505] border border-white/[0.1] overflow-x-auto max-w-[78vw] sm:max-w-none"
+                  className="grid grid-cols-3 md:inline-flex items-center p-1 rounded-lg bg-[#050505] border border-white/[0.1] w-full md:w-auto"
                 >
                   {TABS.map((tab) => {
                     const Icon = tab.icon;
@@ -183,7 +251,7 @@ export function ProjectShowcaseModal({
                         role="tab"
                         aria-selected={isSelected}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`relative px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                        className={`relative px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                           isSelected
                             ? "text-[#050505]"
                             : "text-zinc-400 hover:text-white"
@@ -197,7 +265,10 @@ export function ProjectShowcaseModal({
                           />
                         )}
                         <Icon className="relative z-10 w-3.5 h-3.5 shrink-0" />
-                        <span className="relative z-10 whitespace-nowrap">
+                        <span className="relative z-10 whitespace-nowrap sm:hidden">
+                          {tab.shortLabel}
+                        </span>
+                        <span className="relative z-10 whitespace-nowrap hidden sm:inline">
                           {tab.label}
                         </span>
                       </button>
@@ -205,19 +276,20 @@ export function ProjectShowcaseModal({
                   })}
                 </div>
 
+                {/* Desktop Close Button */}
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label="Close project showcase"
-                  className="shrink-0 w-9 h-9 rounded-lg border border-white/[0.1] bg-[#050505] hover:bg-[#18181B] flex items-center justify-center text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                  className="hidden md:flex shrink-0 w-9 h-9 rounded-lg border border-white/[0.1] bg-[#050505] hover:bg-[#18181B] items-center justify-center text-zinc-400 hover:text-white transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto p-5 sm:p-7">
+            {/* Scrollable Body (Lenis wheel isolated) */}
+            <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-7">
               <AnimatePresence mode="wait">
                 {activeTab === "video" && (
                   <motion.div
@@ -226,42 +298,45 @@ export function ProjectShowcaseModal({
                     animate={{ opacity: 1, y: 0 }}
                     exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
                     transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                    className="space-y-5"
+                    className="space-y-4"
                   >
-                    <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-white/[0.1] shadow-2xl">
+                    <div className="relative w-full max-w-[820px] mx-auto aspect-video max-h-[54vh] rounded-xl overflow-hidden bg-black border border-white/[0.1] shadow-2xl">
                       <video
                         ref={modalVideoRef}
                         key={project.videoUrl}
                         src={project.videoUrl}
                         poster={project.posterUrl}
-                        controls={videoStarted}
+                        controls
+                        autoPlay
                         playsInline
-                        preload="metadata"
-                        onPlay={() => setVideoStarted(true)}
+                        preload="auto"
+                        onVolumeChange={(e) => {
+                          if (!e.currentTarget.muted && autoplayMutedFallback) {
+                            setAutoplayMutedFallback(false);
+                          }
+                        }}
                         className="w-full h-full object-contain bg-black"
                       />
 
-                      {!videoStarted && (
+                      {autoplayMutedFallback && (
                         <button
                           type="button"
-                          onClick={handleStartModalVideo}
-                          aria-label={`Play ${project.title} product film`}
-                          className="group absolute inset-0 flex items-end justify-end p-5 sm:p-7 bg-black/10 hover:bg-black/20 transition-colors cursor-pointer"
+                          onClick={handleUnmute}
+                          aria-label="Unmute video audio"
+                          className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/80 hover:bg-white hover:text-[#050505] border border-white/25 text-white text-[11px] font-semibold uppercase tracking-[0.1em] shadow-lg transition-colors cursor-pointer"
                         >
-                          <span className="inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-[#050505]/90 border border-white/25 group-hover:bg-white group-hover:text-[#050505] text-white text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] shadow-xl transition-all group-hover:scale-[1.03]">
-                            <Play className="w-4 h-4 fill-current" />
-                            <span>Play Film ({project.videoDuration})</span>
-                          </span>
+                          <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Unmute</span>
                         </button>
                       )}
                     </div>
 
                     {/* 3 Concise Workflow Beats */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-[920px] mx-auto">
                       {project.videoBeats.map((beat) => (
                         <div
                           key={beat.time}
-                          className="rounded-xl bg-[#0E0E11] border border-white/[0.08] p-4"
+                          className="rounded-xl bg-[#0E0E11] border border-white/[0.08] p-3.5"
                         >
                           <p className="font-mono text-[11px] tracking-[0.14em] text-zinc-400">
                             {beat.time}
@@ -288,7 +363,7 @@ export function ProjectShowcaseModal({
                     className="space-y-4"
                   >
                     {/* Large Full-Color Screen Stage */}
-                    <div className="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-[#050505] border border-white/[0.12]">
+                    <div className="relative w-full max-w-[820px] mx-auto aspect-[16/10] max-h-[50vh] rounded-xl overflow-hidden bg-[#050505] border border-white/[0.12]">
                       <AnimatePresence mode="wait" initial={false}>
                         <motion.div
                           key={currentScreen.src}
@@ -495,6 +570,7 @@ export function ProjectShowcaseModal({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }
